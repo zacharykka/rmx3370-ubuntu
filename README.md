@@ -6,10 +6,10 @@ Clean, reproducible mainline Linux (`7.4.0-rc3`) and **Ubuntu 24.04.5 LTS Server
 - **[Build, Package & Flash Guide](docs/build-and-flash.md)** — Complete step-by-step instructions from upstream Linux source to cold-booting Ubuntu 24.04.5 LTS Server, Wi-Fi 6 setup, anti-swelling charge control, and recovery.
 - **[Bring-Up Pitfalls & Debugging Notes](docs/pitfalls-and-debugging.md)** — Every real RMX3370 hardware/bootloader/initramfs pitfall hit during development (with root causes, `pstore` evidence, and exact fixes).
 - **[Hardware & Milestone Status](docs/status.md)** — Live bring-up checklist and verified hardware capabilities.
-- **[Kernel ABI Ledger](docs/kernel-abi.md)** — Packaged kernel release history (`-bitra1` .. `-bitra14`).
+- **[Kernel ABI Ledger](docs/kernel-abi.md)** — Packaged kernel release history (`-bitra1` .. `-bitra15`).
 - **[Technical Debt Tracker](docs/tech-debt.md)** — Known temporary workarounds and exit criteria.
 
-## Verified Working Hardware (`7.4.0-rc3-bitra14` + `bitra-device-support 1.4`)
+## Verified Working Hardware (`7.4.0-rc3-bitra15` + `bitra-device-support 1.4`)
 
 | Subsystem | Hardware / Driver | Status | Notes |
 |---|---|---|---|
@@ -32,7 +32,7 @@ Clean, reproducible mainline Linux (`7.4.0-rc3`) and **Ubuntu 24.04.5 LTS Server
 | Offline Hardware RTC | PM8150 `rtc0` + `bitra-rtc-sync` (`bitra-device-support 1.4`) | **Working** | Android `time_daemon`-style delta-offset persistence restores `<1 s` accurate wall-clock time before `chronyd` starts even offline |
 | Type-C Video Out (DP Alt-Mode) | USB-C receptacle (USB 2.0-only hardware wiring) | **Hardware Unsupported** | RMX3370 physically wires USB 2.0 lines only (no SuperSpeed TX/RX lanes; `fsa4480` is analog audio only); use VNC/RDP/WayVNC or USB DisplayLink instead |
 | Optional Touch Desktop | `Phosh` + `phoc` Wayland (`bitra-desktop`) | **Working (Optional)** | Headless `multi-user.target` by default; start/stop on demand via `sudo bitra-desktop start` / `stop` |
-| Ubuntu Server Stack | Ubuntu 24.04.5 LTS ARM64 | **Working** | `systemd running` (0 failed units), key-only SSH, Docker (`overlayfs`, `cgroup2fs`, `iptables-nft` NAT/bridge), AppArmor, `wireguard`, `nf_tables` |
+| Ubuntu Server Stack | Ubuntu 24.04.5 LTS ARM64 | **Working** | `systemd running` (0 failed units), key-only SSH, Docker (`overlayfs`, `cgroup2fs`, `iptables-nft` NAT/bridge, built-in `binfmt_misc` for cross-arch `linux/amd64` QEMU/Buildx builds), AppArmor, `wireguard`, `nf_tables` |
 | USB Host / OTG | `pm8150b_typec` + `usb_1_dwc3` OTG + MP2650 5V boost | **Working** | Dual-role Type-C + 5V/1.25A OTG boost; verified with external USB hard drive |
 | Built-in 5G Modem + SMS + 5G Data | `SDX55M` (PCIe2 MHI + Sahara + EFS Sync + `tqftpserv-sdx55` + QMI-over-QRTR + `rmnet` + `ModemManager`) | **Working** | Cold-boots AMSS (~16s), continuous local EFS sync (raw UFS untouched), live SMS (`mmcli`) **and live 5G NR SA cellular internet** (`bitra-wwan` over `rmnet_data0@mhi_hwip0`, Dual-SIM DSDS supported) |
 
@@ -54,7 +54,7 @@ Clean, reproducible mainline Linux (`7.4.0-rc3`) and **Ubuntu 24.04.5 LTS Server
 
 > **Pre-Extracted Generic Stock Firmware & Pre-Built `.deb` Packages (GitHub Releases)**:
 > - **[`firmware-rmx3370-stock`](https://github.com/zacharykka/rmx3370-ubuntu/releases/tag/firmware-rmx3370-stock)** (`rmx3370-stock-firmware-generic.tar.zst`): Model-generic stock firmware for QCA6390 Wi-Fi 6 + Bluetooth 5.2, SDX55M 5G modem (`sdx55m/*`, `modem_pr/*`), Adreno 650 GPU, ADSP audio DSP, SLPI sensor DSP + configs, and squashed Qualcomm Venus `venus.mbn`. **Device-unique EFS partitions (`mdm1m9kefs1/2/3`, `mdmddr`) and `/persist/sensors` calibration are STRICTLY EXCLUDED — extract them read-only from your own phone.**
-> - **[`debs-7.4.0-rc3-bitra14`](https://github.com/zacharykka/rmx3370-ubuntu/releases/tag/debs-7.4.0-rc3-bitra14)**: Ready-to-install ARM64 `.deb` packages for `linux-image-7.4.0-rc3-bitra14`, `bitra-device-support 1.4`, `hexagonrpc`, `libssc`, and SSC-enabled `iio-sensor-proxy 3.9`.
+> - **[`debs-7.4.0-rc3-bitra15`](https://github.com/zacharykka/rmx3370-ubuntu/releases/tag/debs-7.4.0-rc3-bitra15)**: Ready-to-install ARM64 `.deb` packages for `linux-image-7.4.0-rc3-bitra15`, `bitra-device-support 1.4`, `hexagonrpc`, `libssc`, and SSC-enabled `iio-sensor-proxy 3.9`.
 
 > **One-Command On-Device Modem Extraction**: Once Ubuntu is running on the phone, **`sudo bitra-extract-sdx55-fw`** automatically mounts the `modem` partition **read-only** and safely extracts **`sdx55m/`**, **`modem_pr/`**, and the read-only **`mdm1m9kefs{1,2,3}` + `mdmddr`** snapshots (runtime EFS syncs write only to `/var/lib/bitra/sdx55m-efs-rw/` and never touch raw UFS).
 
